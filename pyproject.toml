@@ -1,0 +1,15 @@
+[project]
+name = "federal-services-escalation-risk"
+version = "1.0.0"
+description = "A five-year federal services bid picks one escalation rate. This measures what that choice cost, against 20 years of published Employment Cost Index data."
+authors = [{ name = "Jose Aleman" }]
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100

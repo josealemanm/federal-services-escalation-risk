@@ -1,0 +1,26 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Data. The raw parquet is committed on purpose, about 80 KB, so the analysis
+# reproduces on another machine without waiting on three APIs. Derived data is
+# not: it rebuilds from the raw pull in seconds.
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Ad-hoc scratch work
+scratch/

@@ -1,0 +1,4 @@
+prior_width,escalation_index,largest_internal_input,largest_internal_index,p_loss
+tight,0.32222636638098645,Direct labor rate realization,0.40152862271666506,0.00125
+stated,0.11486196839855956,Direct labor rate realization,0.5828391337213964,0.04325
+wide,0.057295968546742716,Direct labor rate realization,0.6352931265317293,0.1387

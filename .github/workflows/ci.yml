@@ -1,0 +1,56 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # The raw parquet is committed, so the analysis reruns here without
+      # touching the BLS, GSA or USAspending APIs and without any secret.
+      - name: Rebuild the analysis from the committed raw data
+        run: |
+          python src/02_validate.py
+          python src/03b_backtest.py
+          python src/03c_bootstrap.py
+          python src/03d_montecarlo.py
+          python src/05_build_pricing_model_xlsx.py
+          python src/08_build_compliance_matrix.py
+
+      # Includes the workbook test, which loads reports/pricing_model.xlsx into
+      # a real Excel formula engine and checks that what it recalculates equals
+      # what the Python model wrote. That is the one that catches drift between
+      # the spreadsheet and the analysis.
+      - name: Test
+        run: python -m pytest -q
+
+      - name: Upload the built workbook
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pricing-model
+          path: |
+            reports/pricing_model.xlsx
+            reports/compliance_matrix.xlsx
+            reports/backtest.csv

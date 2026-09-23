@@ -1,0 +1,18 @@
+# Normalise text in the repository, check out with the platform's endings.
+* text=auto
+
+# Binaries. Without these, a clone with core.autocrlf=true can rewrite bytes
+# inside a workbook or a PDF and corrupt it. Git's own heuristic usually gets
+# this right; being explicit means it cannot get it wrong.
+*.xlsx  binary
+*.xlsm  binary
+*.pdf   binary
+*.parquet binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.ico   binary
+
+# Keep shell scripts LF whatever the platform.
+*.sh    text eol=lf
+Makefile text eol=lf

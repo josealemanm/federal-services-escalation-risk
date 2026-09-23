@@ -5,7 +5,7 @@ Somewhere in the cost narrative there is a sentence that says labor escalates at
 3% a year. This measures what that sentence has cost, settled against twenty
 years of the escalation the government itself publishes.
 
-**[Open the dashboard](https://josealemanm.github.io/federal-services-escalation-risk/dashboard.html)**
+**[Open the dashboard](https://josealemanm.github.io/federal-services-escalation-risk/reports/dashboard.html)**
 · **[The pricing model (.xlsx)](reports/pricing_model.xlsx)**
 · **[One-page memo (.pdf)](reports/memo.pdf)**
 

@@ -111,7 +111,7 @@ def fig_escalation(d: dict) -> go.Figure:
         go.Scatter(
             x=conv.bid_year,
             y=conv.assumed_escalation * 100,
-            name="Assumed (the 3% convention)",
+            name="Assumed (flat 3%)",
             mode="lines",
             line=dict(color=GAINED, width=2, dash="dash"),
             hovertemplate="Bid %{x}<br>Assumed %{y:.2f}%<extra></extra>",
@@ -122,7 +122,7 @@ def fig_escalation(d: dict) -> go.Figure:
         fig.add_vline(
             x=crossing - 0.5,
             line=dict(color=ZERO, width=1, dash="dot"),
-            annotation_text=f"realized overtakes the convention, {int(crossing)}",
+            annotation_text=f"actual overtakes the assumption, {int(crossing)}",
             annotation_position="top left",
             annotation_font=dict(size=11, color=INK_DIM),
         )
@@ -160,7 +160,7 @@ def fig_erosion(d: dict) -> go.Figure:
     fig.add_hline(y=0, line=dict(color=ZERO, width=1))
     fig.add_annotation(
         x=conv.bid_year.iloc[1], y=conv.margin_erosion_pp.min(),
-        text="bid too high: margin kept, work probably lost",
+        text="bid too high: margin kept, award at risk",
         showarrow=False, yshift=-18, font=dict(size=11, color=GAINED),
         xanchor="left",
     )
@@ -173,7 +173,7 @@ def fig_erosion(d: dict) -> go.Figure:
     )
     fig.update_layout(
         **layout(
-            "What the 3% convention cost, by bid year",
+            "What the 3% assumption cost, by bid year",
             yaxis=dict(
                 title="Margin lost (+) or gained (−), percentage points",
                 gridcolor=GRID, zeroline=False,
@@ -228,11 +228,11 @@ def fig_strategies(d: dict) -> go.Figure:
         .reset_index()
     )
     pretty = {
-        "convention_3pct": "3% convention",
+        "convention_3pct": "3% assumption",
         "conservative_2pct": "2% flat",
         "aggressive_4pct": "4% flat",
-        "trailing_3yr": "Trailing 3-year ECI",
-        "foresight": "Perfect foresight",
+        "trailing_3yr": "Trailing 3-year index",
+        "foresight": "Perfect hindsight",
     }
     agg["label"] = agg.strategy.map(pretty).fillna(agg.strategy)
     fig = go.Figure(
@@ -364,7 +364,7 @@ def fig_prior_sensitivity(d: dict) -> go.Figure:
     )
     fig.update_layout(
         **layout(
-            "How much of that ranking is the priors talking",
+            "How much the ranking depends on my assumptions",
             height=380,
             barmode="group",
             yaxis=dict(title="Share of variance, %", gridcolor=GRID, zeroline=False),
@@ -413,7 +413,7 @@ def fig_ptw(d: dict) -> go.Figure:
     fig.add_vline(
         x=C.CONVENTIONAL_ESCALATION * 100,
         line=dict(color=ZERO, width=1, dash="dot"),
-        annotation_text="the 3% convention",
+        annotation_text="the 3% assumption",
         annotation_position="top right",
         annotation_font=dict(size=11, color=INK_DIM),
     )
@@ -564,13 +564,13 @@ def kpis(d: dict) -> list[tuple[str, str, str]]:
               (boot.metric == "margin_erosion_pp")].iloc[0]
     kept = worst.profit_realized / worst.profit_bid * 100
     return [
-        (f"{int(worst.bid_year)}", "Worst bid year for the convention",
+        (f"{int(worst.bid_year)}", "Worst bid year for the assumption",
          f"{worst.margin_erosion_pp:+.2f} pp of margin"),
-        (f"{kept:.0f}%", "Of its intended profit survived",
+        (f"{kept:.0f}%", "Of the profit it was priced to earn",
          f"${worst.profit_realized:,.0f} against ${worst.profit_bid:,.0f}"),
         (f"{len(conv[conv.margin_erosion_pp > 0])} of {len(conv)}",
          "Bid years where 3% was too low",
-         "the other years it was too high"),
+         "in the other twelve it was too high"),
         (f"[{ci.ci_lo:+.2f}, {ci.ci_hi:+.2f}]",
          "95% interval on a bid placed today",
          f"centred {ci['mean']:+.2f} pp"),
@@ -637,24 +637,23 @@ footer a{{color:var(--green)}}
 
     parts.append("<div class='wrap'><header>")
     parts.append(
-        "<h1>A five-year bid picks one escalation rate. "
-        "This is what that choice cost.</h1>"
+        "<h1>Testing a 3% labor escalation assumption "
+        "against twenty years of wage data</h1>"
     )
     parts.append(
-        "<p class='lede'>Federal services contracts are priced once and "
-        f"performed for years. The convention is to escalate labor at 3% a "
-        f"year. Settled against the escalation that actually happened, that "
-        f"number was too high for twelve of seventeen bid years and too low "
-        f"for five &mdash; and the five cost more than the twelve saved. A "
-        f"{int(worst.bid_year)} bid kept "
-        f"{worst.profit_realized / worst.profit_bid * 100:.0f}% of the profit "
-        "it was written to earn.</p>"
+        "<p class='lede'>A cost model for a five-year federal services "
+        f"contract, priced in each of 17 bid years from "
+        f"{int(conv.bid_year.min())} to {int(conv.bid_year.max())} and settled "
+        f"against the wage growth that followed. The 3% assumption ran high in "
+        f"twelve of those years and low in five. The {int(worst.bid_year)} bid "
+        f"kept {worst.profit_realized / worst.profit_bid * 100:.0f}% of the "
+        "profit it was priced to earn.</p>"
     )
     parts.append(
         "<p class='meta'>Escalation from the BLS Employment Cost Index. "
-        "Travel from GSA per diem. Contract shape from USAspending. "
-        "Direct labor rates, indirect rates and fee are stated assumptions, "
-        "and the analysis tests how far the answer moves when they do. "
+        "Travel from GSA per diem. Contract size from USAspending. "
+        "Direct labor rates, indirect rates and fee are my assumptions, and "
+        "the analysis tests how far the answer moves when they change. "
         "&middot; <a href='https://github.com/josealemanm/federal-services-escalation-risk'>"
         "Source and method</a></p>"
     )
@@ -682,9 +681,8 @@ footer a{{color:var(--green)}}
         parts.append("</div></section>")
 
     parts.append(
-        "<footer>Built from public data by a reproducible pipeline: "
-        "<code>make all</code>. Every number on this page is regenerated from "
-        "the BLS, GSA and USAspending APIs; nothing is transcribed by hand. "
+        "<footer>Built from public data with <code>make all</code>. Every number "
+        "on this page is regenerated from the BLS, GSA and USAspending APIs. "
         "<a href='https://github.com/josealemanm/federal-services-escalation-risk'>"
         "github.com/josealemanm/federal-services-escalation-risk</a></footer>"
     )
@@ -703,90 +701,78 @@ def main() -> int:
     figs = [
         (
             "setup", "The assumption and the truth", fig_escalation(d),
-            "Each point is the compound labor escalation that actually occurred "
-            "over the five years following a bid, against the flat 3% the bid "
-            "assumed. For a decade the convention ran high. From 2018 it ran low, "
-            "and it has not caught up.",
+            "Each point is the compound labor escalation over the five years after "
+            "a bid, against the flat 3% the bid assumed. The assumption ran high "
+            "through 2016 and low from 2017 on.",
         ),
         (
             "cost", "What it cost", fig_erosion(d),
-            "The price is locked at bid; the cost is not. Red years are the ones "
-            "where escalation outran the assumption and the difference came out of "
-            "fee. Blue years are the mirror image: margin protected, but the bid "
-            "was priced above what the work needed, which is how contracts are lost "
-            "rather than how they are won.",
+            "The price is fixed at bid, the cost is not. Red years are where wage "
+            "growth outran the assumption and the difference came out of profit. "
+            "Blue years are the reverse: margin protected, but the bid priced above "
+            "what the work needed, which costs the award.",
         ),
         (
             "profit", "In dollars", fig_profit_kept(d),
-            "The same picture in money rather than percentage points, on a contract "
-            "the USAspending pull sizes at roughly nineteen million dollars over "
-            "five years.",
+            "The same result in dollars. The contract is sized at $18.9M over five "
+            "years, from the USAspending award data.",
         ),
         (
             "strategies", "The alternatives", fig_strategies(d),
-            "Down is better on the vertical axis and left is better on the "
-            "horizontal one, and no strategy achieves both. Perfect foresight is "
-            "not available at bid time; the trailing three-year index is, and it "
-            "beats the convention on margin while pricing lower on average. It also "
-            "has the worst single year of any strategy here, which is the trade.",
+            "Down is better on the vertical axis, left is better on the horizontal, "
+            "and no strategy manages both. Perfect hindsight is not available at "
+            "bid time. The trailing three-year index is, and it prices lower than "
+            "3% but gives up margin and has the worst single year here.",
         ),
         (
             "risk", "A bid placed today", fig_bootstrap_blocks(d),
-            "Escalation is persistent: a hot year is followed by another one. "
-            "Resampling individual years breaks that dependence and narrows the "
-            "interval by roughly a quarter, which would make the bid look safer "
-            "than it is. Contiguous blocks keep the persistence and the honest "
-            "width.",
+            "A high-escalation year is usually followed by another one. Resampling "
+            "individual years breaks that pattern and narrows the interval by about "
+            "a quarter, which makes the bid look safer than it is. Consecutive "
+            "blocks keep it.",
         ),
         (
             "drivers", "What actually drives the risk", fig_variance(d),
-            "Escalation is not the largest single source of spread in realized "
-            "margin. It is, however, the only one on this list that a contractor "
-            "cannot look up in its own books: fringe, overhead, G&amp;A and direct "
-            "rates are estimated internally, disclosed in a forward pricing rate "
-            "agreement and trued up later. Nothing trues up escalation.",
+            "Escalation is not the largest source of spread in realized margin. It "
+            "is the only one here a contractor cannot get from its own accounting "
+            "system: fringe, overhead, G&amp;A and direct rates are estimated "
+            "internally and corrected later against actual costs. Escalation is a "
+            "forecast of an outside index.",
         ),
         (
             "priors", "How much of that is the assumptions talking",
             fig_prior_sensitivity(d),
-            "The ranking above is not robust, and pretending otherwise would be "
-            "the easiest mistake in this project to make. Halving the stated "
-            "uncertainty on the internal rates moves escalation from the third "
-            "largest driver to the first. The honest statement is a range, not a "
-            "rank.",
+            "The ranking above depends on how much uncertainty I assumed for the "
+            "internal rates. Halving it moves escalation from third to first. The "
+            "result is a range, not a rank.",
         ),
         (
             "ptw", "What should the bid carry, then", fig_ptw(d),
-            "Probability of win times expected profit, against the escalation "
-            "written into the bid. The curve is nearly flat across any rate a "
-            "pricer would plausibly choose, which is the strongest argument "
-            "available that 3% is not, on average, a bad number.",
+            "Probability of winning multiplied by expected profit, against the "
+            "escalation written into the bid. The curve is nearly flat across any "
+            "rate a pricer would plausibly choose, so 3% is not a bad average "
+            "choice.",
         ),
         (
             "downside", "And what that flat curve hides", fig_downside(d),
-            "The expected value barely moves. The downside does. The same 3% bid "
-            "wins the work at the same rate in every regime, but in the hottest "
-            "third of escalation paths its fifth-percentile outcome is a loss. "
-            "The convention is close to expected-value neutral and it is not risk "
-            "neutral, and only one of those two facts is visible from the "
-            "expected value.",
+            "Expected value barely moves. The downside does. The same 3% bid wins "
+            "at the same rate in every regime, but in the hottest third of "
+            "outcomes the bad case is a loss.",
         ),
         (
             "anatomy", "The model underneath", fig_buildup(),
-            "The cost build-up the whole analysis runs on, in the element order "
-            "FAR 15.408 Table 15-2 asks for. Direct labor is the base everything "
-            "else is applied to, which is why an escalation error on labor "
-            "propagates through fringe, overhead and G&amp;A before it reaches the "
-            "price.",
+            "The cost build-up the analysis runs on, in the order FAR 15.408 Table "
+            "15-2 asks for. Direct labor is the base everything else applies to, "
+            "so an escalation error on labor carries through fringe, overhead and "
+            "G&amp;A before it reaches the price.",
         ),
         (
             "invariance", "Does this depend on the made-up numbers",
             fig_invariance(d),
-            "The direct labor rates in this model are a stated assumption, because "
-            "real ones are proprietary. If the finding moved with them it would be "
-            "worthless. Scaling every rate by ±20% moves the headline result by "
-            "less than a tenth of a percentage point: the conclusion is about how "
-            "rates escalate, not about what they are.",
+            "The direct labor rates here are my assumption, because real ones are "
+            "proprietary. Scaling every rate by ±20% moves the headline by less "
+            "than a tenth of a percentage point. The finding is about how rates "
+            "escalate, not what they are.",
         ),
     ]
 

@@ -146,22 +146,22 @@ def main() -> int:
     story = []
 
     story.append(Paragraph(
-        "The option-year escalation assumption, and what it has cost", s["h1"]
+        "Testing a 3% labor escalation assumption", s["h1"]
     ))
     story.append(Paragraph(
-        f"A {C.PERIOD_OF_PERFORMANCE_YEARS}-year federal professional services "
-        f"contract, priced {len(conv)} times over "
+        f"A cost model for a {C.PERIOD_OF_PERFORMANCE_YEARS}-year federal "
+        f"services contract, priced in each of {len(conv)} bid years from "
         f"{int(conv.bid_year.min())} to {int(conv.bid_year.max())} and settled "
-        "against the escalation that actually occurred. Employment Cost Index "
-        "and CPI from the Bureau of Labor Statistics; travel from GSA per diem.",
+        "against the wage growth that followed. Employment Cost Index and CPI "
+        "from the Bureau of Labor Statistics, travel from GSA per diem.",
         s["sub"],
     ))
 
     story.append(kpi_band(
         [
             (f"{worst.margin_erosion_pp:+.2f} pp",
-             f"Worst bid year ({int(worst.bid_year)}) for the 3% convention"),
-            (f"{kept:.0f}%", "Of its intended profit survived that year"),
+             f"Worst bid year ({int(worst.bid_year)}) for the 3% assumption"),
+            (f"{kept:.0f}%", "Of the profit it was priced to earn"),
             (f"{len(under)} of {len(conv)}", "Bid years where 3% was too low"),
             (f"[{ci.ci_lo:+.2f}, {ci.ci_hi:+.2f}]",
              "95% interval for a bid placed today, pp"),
@@ -170,80 +170,77 @@ def main() -> int:
     ))
     story.append(Spacer(1, 12))
 
-    story.append(Paragraph("The finding", s["h2"]))
+    story.append(Paragraph("What I found", s["h2"]))
     story.append(Paragraph(
-        f"On a firm-fixed-price award the government pays the bid price whatever "
-        f"the work costs, so every percentage point the escalation assumption "
-        f"misses comes out of fee. Settled against realized Employment Cost "
-        f"Index growth, the 3% convention was too generous in {len(over)} of "
-        f"{len(conv)} bid years and too thin in {len(under)}. The direction "
-        f"flipped around 2018 and has not flipped back. A {int(worst.bid_year)} "
-        f"bid earned {worst.margin_realized_pct:.2f}% against the "
-        f"{worst.margin_bid_pct:.2f}% it was written to earn: "
-        f"${worst.profit_realized:,.0f} of an intended ${worst.profit_bid:,.0f}.",
+        f"On a firm-fixed-price contract the government pays the price you bid, "
+        f"whatever the work costs. Every point the escalation assumption misses "
+        f"comes out of profit. Settled against actual Employment Cost Index "
+        f"growth, 3% was too high in {len(over)} of {len(conv)} bid years and "
+        f"too low in {len(under)}, and the direction flipped around 2018. The "
+        f"{int(worst.bid_year)} bid earned {worst.margin_realized_pct:.2f}% "
+        f"against the {worst.margin_bid_pct:.2f}% it was priced for, or "
+        f"${worst.profit_realized:,.0f} of an intended "
+        f"${worst.profit_bid:,.0f}.",
         s["body"],
     ))
     story.append(Paragraph(
-        "The error runs both ways and the two directions are not symmetric in "
-        "consequence. Escalating above what the market delivers protects margin "
-        "and raises the price, which is how a bid is lost rather than won. "
-        "Escalating below it wins the work and funds the shortfall out of fee. "
-        "The convention has done both, a decade at a time.",
+        "Both directions cost something, but not the same thing. Assuming more "
+        "than the market delivers protects margin and raises the price, which "
+        "costs the award. Assuming less wins the work and pays the shortfall "
+        "out of profit.",
         s["body"],
     ))
 
-    story.append(Paragraph("What it is worth fixing", s["h2"]))
+    story.append(Paragraph("Whether it is worth changing", s["h2"]))
     story.append(Paragraph(
-        f"Expected value is close to flat in the escalation assumption: across "
-        f"every rate a pricer would plausibly choose, probability of win times "
-        f"expected profit barely moves, and 3% is within a quarter point of "
-        f"optimal on the full history. The case for changing it is not about "
-        f"the average. In the hottest third of escalation paths the same 3% bid "
-        f"wins the work at the same rate and its fifth-percentile outcome is a "
-        f"loss of ${abs(hot_conv.p05_profit_if_won):,.0f}, with "
-        f"{hot_conv.p_loss_if_won:.0%} of won contracts failing to cover cost. "
-        "The convention is close to expected-value neutral and it is not risk "
-        "neutral.",
+        f"On average, no. Across every rate a pricer would plausibly pick, "
+        f"probability of winning multiplied by expected profit barely moves, "
+        f"and 3% sits within a quarter point of the best rate over the full "
+        f"history. The argument is about the worst cases. In the hottest third "
+        f"of outcomes the same 3% bid wins at the same rate, but its bad case "
+        f"(5th percentile) is a loss of "
+        f"${abs(hot_conv.p05_profit_if_won):,.0f}, and "
+        f"{hot_conv.p_loss_if_won:.0%} of contracts won fail to cover cost.",
         s["body"],
     ))
 
     story.append(Paragraph("What drives the risk", s["h2"]))
     story.append(Paragraph(
-        f"Escalation accounts for {esc_share * 100:.0f}% of the variance in "
-        f"realized margin under the rate uncertainties assumed here, behind "
-        f"direct labor rate realization and overhead. That ranking is not "
-        f"robust: halving the assumed uncertainty on the internal rates moves "
-        f"escalation to "
+        f"Escalation explains {esc_share * 100:.0f}% of the variance in realized "
+        f"margin, behind direct labor rates and overhead. That ranking depends "
+        f"on how much uncertainty I assumed for those internal rates: tightening "
+        f"it moves escalation to "
         f"{priors[priors.prior_width == 'tight'].escalation_index.iloc[0] * 100:.0f}% "
-        f"and to first place. What does not depend on the priors is the "
-        f"distinction underneath. Fringe, overhead, G&amp;A and direct rates are "
-        f"estimated from a contractor's own books, disclosed in a forward "
-        f"pricing rate agreement and trued up afterwards. Escalation is a "
-        f"forecast of an external index, and nothing trues it up.",
+        f"and into first place, so I report the range rather than the rank. "
+        f"What does not move is the difference between the two kinds of input. "
+        f"Fringe, overhead, G&amp;A and direct rates come from a contractor's own "
+        f"accounting system and get corrected later against actual costs. "
+        f"Escalation is a forecast of an outside index, and there is no "
+        f"correction.",
         s["body"],
     ))
 
-    story.append(Paragraph("Method, and where it could be wrong", s["h2"]))
+    story.append(Paragraph("Method and limits", s["h2"]))
     story.append(Paragraph(
-        f"Intervals come from a moving-block bootstrap over annual escalation, "
-        f"resampling contiguous {C.BOOTSTRAP_BLOCK_YEARS}-year blocks jointly "
-        f"across all four indices. Escalation is persistent and the indices move "
-        f"together, so neither dependence can be broken without understating "
-        f"risk: drawing independent years narrows the interval from "
+        f"Confidence intervals come from a bootstrap that resamples real runs "
+        f"of {C.BOOTSTRAP_BLOCK_YEARS} consecutive years, drawing all four "
+        f"indices from the same years. A high-escalation year is usually "
+        f"followed by another one, and wages and prices rose together in 2022, "
+        f"so breaking either pattern understates risk. Drawing independent "
+        f"years narrows the interval from "
         f"{blocks[blocks.block_years == C.BOOTSTRAP_BLOCK_YEARS].ci_width_pp.iloc[0]:.2f} "
         f"to {blocks[blocks.block_years == 1].ci_width_pp.iloc[0]:.2f} points "
-        f"and would make the bid look safer than it is.",
+        f"and makes the bid look safer than it is.",
         s["body"],
     ))
     story.append(Paragraph(
-        "Direct labor rates, indirect rates and fee are stated assumptions, "
-        "because real ones are proprietary. Scaling every labor rate by plus or "
-        "minus twenty percent moves the headline result by less than a tenth of "
-        "a percentage point, so the finding is about how rates escalate rather "
-        "than what they are. The weakest link is the price-to-win curve, which "
-        "rests on an assumed relationship between price premium and probability "
-        "of win: no public dataset contains losing bids, and that number is a "
-        "judgement rather than a measurement.",
+        "Direct labor rates, indirect rates and fee are my assumptions, because "
+        "real ones are proprietary. Scaling every labor rate by plus or minus "
+        "twenty percent moves the headline by less than a tenth of a percentage "
+        "point, so the finding is about how rates escalate, not what they are. "
+        "The weakest part is the price-to-win curve, which rests on an assumed "
+        "relationship between price and probability of winning. No public "
+        "dataset has losing bids, so that number is my judgment.",
         s["body"],
     ))
 
@@ -257,7 +254,7 @@ def main() -> int:
 
     # ---- page two: the evidence ----
     story.append(PageBreak())
-    story.append(Paragraph("The convention, bid year by bid year", s["h2"]))
+    story.append(Paragraph("Every bid year", s["h2"]))
     table = conv[
         ["bid_year", "realized_escalation", "margin_realized_pct",
          "margin_erosion_pp", "price_premium_pct"]
@@ -275,7 +272,7 @@ def main() -> int:
 
     chart = C.SCREENSHOTS / "margin_erosion.png"
     if chart.exists():
-        story.append(Paragraph("The same result, drawn", s["h2"]))
+        story.append(Paragraph("The same result as a chart", s["h2"]))
         story.append(Image(str(chart), width=6.9 * inch, height=6.9 * inch * 840 / 2200))
 
     out = C.REPORTS / "memo.pdf"

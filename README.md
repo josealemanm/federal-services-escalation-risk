@@ -5,8 +5,9 @@ test one assumption: that labor costs rise 3% a year. I priced the same contract
 in each of 17 bid years from 2005 to 2021, then recalculated what it actually
 cost using the wage growth that followed.
 
-The model is a working Excel workbook. The repo also has a dashboard, a two-page
-memo, and the code that builds all of it from three public APIs.
+The model is a working Excel workbook. The repo also has a dashboard, a six-page
+memo in APA 7 format, and the code that builds the model and dashboard from three
+public APIs.
 
 **[Open the dashboard](https://josealemanm.github.io/federal-services-escalation-risk/reports/dashboard.html)**
 · **[The pricing model (.xlsx)](reports/pricing_model.xlsx)**
@@ -75,7 +76,7 @@ protects margin and prices 2.53% high.
 |---|---|
 | [`reports/pricing_model.xlsx`](reports/pricing_model.xlsx) | The cost model as a working workbook. Live formulas against named inputs, so changing `Escalation_Assumed` recalculates the labor rates, the build-up and the price. |
 | [`reports/dashboard.html`](reports/dashboard.html) | Eleven charts. Opens in a browser, no install. |
-| [`reports/memo.pdf`](reports/memo.pdf) | Two pages, for someone who will not open the workbook. |
+| [`reports/memo.pdf`](reports/memo.pdf) | Six pages in APA 7 format, for someone who will not open the workbook. |
 | [`reports/compliance_matrix.xlsx`](reports/compliance_matrix.xlsx) | The solicitation requirements a price proposal has to satisfy, mapped to where each is answered. |
 | [`reports/backtest.csv`](reports/backtest.csv) | Every bid year, every strategy, every measure. |
 | [`reports/data_quality_report.md`](reports/data_quality_report.md) | What was pulled, what is missing, what I did about it. |
@@ -215,7 +216,9 @@ python -m venv .venv
 make all
 ```
 
-`make all` runs everything from the three APIs to the finished PDF. No API key
+`make all` runs everything from the three APIs to the finished PDF. The committed
+memo is a rewritten APA 7 version, and `make all` and `make memo` still build the
+earlier two-page layout, so either one overwrites `reports/memo.pdf`. No API key
 needed. A free [BLS key](https://data.bls.gov/registrationEngine/) in `.env`
 lifts the daily request cap, which only matters if you re-pull repeatedly in one
 day.
@@ -233,7 +236,7 @@ about twenty seconds a page, which is why that flag exists.
 | `make montecarlo` | Variance shares, the ±20% rate test, price to win |
 | `make xlsx` | The Excel pricing model |
 | `make dashboard` | Dashboard and chart images |
-| `make memo` | The PDF |
+| `make memo` | The earlier two-page memo (overwrites `reports/memo.pdf`) |
 | `make compliance` | The compliance matrix |
 | `make test` | 32 tests |
 
@@ -251,7 +254,7 @@ src/
   03d_montecarlo.py              variance shares, rate test, price to win
   05_build_pricing_model_xlsx.py the workbook
   06_build_dashboard.py          dashboard and chart images
-  07_build_memo.py               the PDF
+  07_build_memo.py               the earlier two-page memo
   08_build_compliance_matrix.py  the compliance matrix
 tests/
   test_costmodel.py              the rate stack, against hand arithmetic
